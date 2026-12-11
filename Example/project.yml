@@ -1,0 +1,23 @@
+name: ScreenshotDemo
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  ScreenshotGenerator:
+    path: ..
+targets:
+  ScreenshotDemo:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: ScreenshotGenerator
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ScreenshotDemo
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Screenshot Demo

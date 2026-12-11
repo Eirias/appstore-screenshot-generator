@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScreenshotGenerator: How to Use</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2d3348;
+      --text: #e8eaef;
+      --muted: #9aa3b2;
+      --accent: #6c9eff;
+      --accent-dim: #3d5a99;
+      --success: #3dd68c;
+      --warning: #f5a623;
+      --danger: #ff6b6b;
+      --code-bg: #12151e;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 1.5rem 4rem;
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    nav {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    nav h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    nav ol {
+      padding-left: 1.25rem;
+      columns: 2;
+      column-gap: 2rem;
+    }
+
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 1.5rem 0 0.75rem;
+      color: var(--accent);
+    }
+
+    p, li { color: #c8cdd8; margin-bottom: 0.75rem; }
+
+    ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+
+    li { margin-bottom: 0.4rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .card.warn { border-color: #7a5a1a; background: #1a1608; }
+    .card.ok   { border-color: #1a5a3a; background: #0d1a12; }
+    .card.err  { border-color: #5a1a1a; background: #1a0d0d; }
+
+    .card strong { display: block; margin-bottom: 0.4rem; }
+    .card.warn strong { color: var(--warning); }
+    .card.ok strong   { color: var(--success); }
+    .card.err strong  { color: var(--danger); }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    code {
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+      font-size: 0.88em;
+    }
+
+    p code, li code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1em 0.4em;
+    }
+
+    .kw  { color: #c792ea; }
+    .ty  { color: #82aaff; }
+    .str { color: #c3e88d; }
+    .cm  { color: #546e7a; }
+    .fn  { color: #ffcb6b; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:nth-child(even) td { background: #13161f; }
+
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+    }
+
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: flex-start;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: 0.1rem;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    .flow span {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+    }
+
+    .flow .arrow { color: var(--muted); border: none; background: none; padding: 0; }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      nav ol { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>ScreenshotGenerator</h1>
+    <p>Generic App Store screenshots from real SwiftUI views, with injectable mocks, ASC-compliant sizes and opaque JPEG or PNG files.</p>
+    <div class="badge-row">
+      <span class="badge">iOS 17+</span>
+      <span class="badge">Swift 6</span>
+      <span class="badge">SPM Package</span>
+      <span class="badge">App-agnostic</span>
+      <span class="badge">IntegrationExample.swift</span>
+    </div>
+  </header>
+
+  <nav>
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#install">Installation</a></li>
+      <li><a href="#setup">Set up your app</a></li>
+      <li><a href="#mocks">Inject mocks</a></li>
+      <li><a href="#generate">Generate screenshots</a></li>
+      <li><a href="#output">Output &amp; ASC upload</a></li>
+      <li><a href="#advanced">Advanced</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#api">API reference</a></li>
+    </ol>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>
+      <code>ScreenshotGenerator</code> is a reusable Swift package. Each app only defines:
+    </p>
+    <ul>
+      <li>which <strong>screens</strong> are rendered</li>
+      <li>which <strong>languages</strong> (locales)</li>
+      <li>which <strong>mock data</strong> is injected per locale</li>
+    </ul>
+
+    <div class="flow">
+      <span>App launches with flag</span>
+      <span class="arrow">→</span>
+      <span>ScreenshotEnvironment</span>
+      <span class="arrow">→</span>
+      <span>Render SwiftUI view</span>
+      <span class="arrow">→</span>
+      <span>Write JPEG/PNG</span>
+      <span class="arrow">→</span>
+      <span>Validate for ASC</span>
+    </div>
+
+    <div class="card ok">
+      <strong>What the package does</strong>
+      Renders through <code>UIHostingController</code> + a real <code>UIWindow</code> (important for ScrollView/LazyVStack),
+      exports as JPEG (default) or opaque PNG, validates against Apple specifications.
+    </div>
+    <div class="card warn">
+      <strong>What the package does not do</strong>
+      No app models, no DI, no mocks, no upload to App Store Connect.
+      Full example: <code>Docs/IntegrationExample.swift</code>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <h2>Installation</h2>
+
+    <h3>Option A: Xcode (recommended)</h3>
+    <ol class="steps">
+      <li>
+        <div>
+          <strong>File → Add Package Dependencies…</strong>
+          <p>Enter the repository URL (or choose a local checkout):</p>
+          <pre><code>https://github.com/Eirias/appstore-screenshot-generator.git</code></pre>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Link the target</strong>
+          <p>Add the <code>ScreenshotGenerator</code> library to the app target.</p>
+        </div>
+      </li>
+    </ol>
+
+    <h3>Option B: Package.swift (other SPM apps)</h3>
+    <pre><code><span class="kw">dependencies</span>: [
+    .package(url: <span class="str">"https://github.com/Eirias/appstore-screenshot-generator.git"</span>, from: <span class="str">"0.1.0"</span>),
+],
+<span class="cm">// …</span>
+<span class="kw">targets</span>: [
+    .target(
+        name: <span class="str">"MyApp"</span>,
+        dependencies: [<span class="str">"ScreenshotGenerator"</span>]
+    ),
+]</code></pre>
+  </section>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <h2>Set up your app (3 files)</h2>
+    <p>Everything app-specific lives in <strong>your</strong> target. You import the package only for rendering and ASC validation.</p>
+
+    <h3>Step 1: <code>AppScreenshotSetup.swift</code> (Environment)</h3>
+    <p>Side effects: locale, store, fonts. No return value needed.</p>
+    <pre><code><span class="kw">@MainActor</span>
+<span class="kw">enum</span> <span class="ty">AppScreenshotSetup</span> {
+    <span class="kw">static let</span> environment = <span class="ty">ScreenshotEnvironment</span>(
+        prepare: { locale <span class="kw">in</span>
+            <span class="ty">LocalizationService</span>.shared.<span class="fn">setLocale</span>(locale)
+            <span class="ty">AppStore</span>.shared.<span class="fn">enterScreenshotMode</span>(locale: locale)
+        },
+        teardown: { _ <span class="kw">in</span>
+            <span class="ty">LocalizationService</span>.shared.<span class="fn">resetLocale</span>()
+            <span class="ty">AppStore</span>.shared.<span class="fn">exitScreenshotMode</span>()
+        },
+        globalSetup: {
+            <span class="ty">AppFonts</span>.<span class="fn">register</span>()
+        }
+    )
+}</code></pre>
+
+    <h3>Step 2: <code>AppScreenshots.swift</code> (Catalog)</h3>
+    <pre><code><span class="kw">@MainActor</span>
+<span class="kw">enum</span> <span class="ty">AppScreenshots</span> {
+    <span class="kw">static let</span> catalog = <span class="ty">ScreenshotCatalog</span>(
+        locales: [<span class="str">"de"</span>, <span class="str">"en"</span>, <span class="str">"fr"</span>],
+        environment: <span class="ty">AppScreenshotSetup</span>.environment,
+        screens: [
+            <span class="ty">ScreenshotScreen</span>.<span class="fn">locale</span>(<span class="str">"Home"</span>) { _ <span class="kw">in</span> <span class="fn">HomeView</span>() },
+            <span class="ty">ScreenshotScreen</span>.<span class="fn">locale</span>(<span class="str">"Library"</span>) { locale <span class="kw">in</span>
+                <span class="fn">LibraryView</span>(items: <span class="ty">PreviewFixtures</span>.<span class="fn">items</span>(for: locale))
+            },
+        ]
+    )
+}</code></pre>
+
+    <h3>Step 3: App entry with <code>ScreenshotApp.root</code></h3>
+    <pre><code><span class="ty">WindowGroup</span> {
+    <span class="ty">ScreenshotApp</span>.<span class="fn">root</span>(
+        catalog: <span class="ty">AppScreenshots</span>.catalog,
+        defaultOutputDirectory: <span class="ty">URL</span>(fileURLWithPath: <span class="str">"/path/to/StoreImages"</span>)
+    ) {
+        <span class="fn">RootView</span>()
+    }
+}</code></pre>
+
+    <div class="card ok">
+      <strong>Template</strong>
+      Complete generic example: <code>Docs/IntegrationExample.swift</code> in the package repo.
+    </div>
+  </section>
+
+  <!-- MOCKS -->
+  <section id="mocks">
+    <h2>Preview data &amp; mocks</h2>
+    <p>
+      The package knows no mock types. Common patterns in <strong>your</strong> app:
+    </p>
+
+    <h3>Pattern A: Fixtures per locale (recommended)</h3>
+    <pre><code><span class="kw">enum</span> <span class="ty">PreviewFixtures</span> {
+    <span class="kw">static func</span> <span class="fn">items</span>(for locale: <span class="ty">String</span>) -> [<span class="ty">Item</span>] { … }
+}
+
+<span class="ty">ScreenshotScreen</span>.<span class="fn">locale</span>(<span class="str">"Library"</span>) { locale <span class="kw">in</span>
+    <span class="fn">LibraryView</span>(items: <span class="ty">PreviewFixtures</span>.<span class="fn">items</span>(for: locale))
+}</code></pre>
+
+    <h3>Pattern B: Screenshot init on the view</h3>
+    <pre><code><span class="fn">LibraryView</span>(previewData: <span class="ty">PreviewFixtures</span>.<span class="fn">library</span>(locale: locale))</code></pre>
+
+    <h3>Pattern C: Session object (only if needed)</h3>
+    <pre><code><span class="fn">makeContextualScreenshotCatalog</span>(
+    environment: <span class="ty">AppScreenshotSetup</span>.environment,
+    makeContext: { <span class="ty">PreviewFixtures</span>.<span class="fn">makeSession</span>(locale: $0) },
+    screens: [
+        <span class="ty">ScreenshotScreen</span>.<span class="fn">contextual</span>(<span class="str">"Checkout"</span>) { s <span class="kw">in</span> <span class="fn">CheckoutView</span>(user: s.user) },
+    ]
+)</code></pre>
+
+    <div class="card warn">
+      <strong>Package ↔ app boundary</strong>
+      <code>ScreenshotEnvironment.prepare</code> = global setup (locale, DI, store).<br>
+      Screen builder = view + fixture data. None of this is implemented in the package.
+    </div>
+  </section>
+
+  <!-- GENERATE -->
+  <section id="generate">
+    <h2>Generate screenshots</h2>
+
+    <h3>Find the simulator ID</h3>
+    <pre><code>xcrun simctl list devices available | grep <span class="str">"iPhone 16"</span></code></pre>
+
+    <h3>Build &amp; launch the app</h3>
+    <pre><code><span class="cm"># Generate only missing screenshots:</span>
+xcrun simctl launch &lt;SIMULATOR_ID&gt; com.example.MyApp -GenerateScreenshots
+
+<span class="cm"># Replace all existing PNGs:</span>
+xcrun simctl launch &lt;SIMULATOR_ID&gt; com.example.MyApp \
+  -GenerateScreenshots -ReplaceScreenshots</code></pre>
+
+    <h3>Override the output path (optional)</h3>
+    <pre><code>SCREENSHOT_OUTPUT_DIR=/path/to/StoreImages \
+  xcrun simctl launch &lt;SIMULATOR_ID&gt; com.example.MyApp -GenerateScreenshots</code></pre>
+
+    <h3>Launch arguments</h3>
+    <table>
+      <thead>
+        <tr><th>Flag / Env</th><th>Effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>-GenerateScreenshots</code></td><td>Enables screenshot mode instead of the normal app UI</td></tr>
+        <tr><td><code>-ReplaceScreenshots</code></td><td>Overwrites all images (not just missing ones)</td></tr>
+        <tr><td><code>SCREENSHOT_OUTPUT_DIR</code></td><td>Target folder for JPEG/PNG output</td></tr>
+      </tbody>
+    </table>
+
+    <h3>PNG validation</h3>
+    <pre><code>./Scripts/verify-store-images.sh /path/to/StoreImages</code></pre>
+  </section>
+
+  <!-- OUTPUT -->
+  <section id="output">
+    <h2>Output &amp; App Store Connect upload</h2>
+
+    <h3>Folder structure</h3>
+    <pre><code>StoreImages/
+├── iPhone/
+│   ├── 6.3/          ← <span class="cm">main slot in ASC</span>
+│   │   ├── MainScreen_de.png
+│   │   └── …
+│   ├── Duo-folded/
+│   └── Duo-unfolded/
+└── iPad/13/
+    ├── iPad_MainMenu_de.png
+    └── …</code></pre>
+
+    <h3>ASC display slots &amp; pixel sizes</h3>
+    <table>
+      <thead>
+        <tr><th>Folder</th><th>ASC slot</th><th>Pixels (portrait)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>iPhone/6.3/</code></td><td>6.3" Display</td><td>1206 × 2622</td></tr>
+        <tr><td><code>iPhone/Duo-folded/</code></td><td>iPhone Duo (folded)</td><td>1398 × 2034</td></tr>
+        <tr><td><code>iPhone/Duo-unfolded/</code></td><td>iPhone Duo (unfolded)</td><td>2007 × 2853</td></tr>
+        <tr><td><code>iPad/13/</code></td><td>13" Display</td><td>2752 × 2064 (landscape)</td></tr>
+        <tr><td><code>Watch/</code></td><td>Apple Watch (opt-in: <code>appStoreDefaults + appStoreWatch</code>)</td><td>422 × 514</td></tr>
+      </tbody>
+    </table>
+
+    <div class="card ok">
+      <strong>Recommendation</strong>
+      Upload <code>iPhone/6.3/</code> to the <strong>6.3" Display</strong> slot.
+      Apple scales automatically for smaller iPhones.
+    </div>
+
+    <div class="card err">
+      <strong>Common mistake</strong>
+      Uploading images with the wrong pixel size for the slot → upload fails.
+      PNGs with an alpha channel → upload fails. The package removes alpha automatically.
+    </div>
+  </section>
+
+  <!-- ADVANCED -->
+  <section id="advanced">
+    <h2>Advanced</h2>
+
+    <h3>Light / dark variants</h3>
+    <pre><code><span class="ty">ScreenshotScreenDefinition</span>(
+    id: <span class="str">"Settings"</span>,
+    variants: [
+        <span class="ty">ScreenshotVariant</span>(id: <span class="str">"dark"</span>, colorScheme: .dark) { ctx <span class="kw">in</span>
+            <span class="ty">AnyView</span>(<span class="fn">SettingsView</span>().environment(ctx.store))
+        },
+        <span class="ty">ScreenshotVariant</span>(id: <span class="str">"light"</span>, colorScheme: .light) { ctx <span class="kw">in</span>
+            <span class="ty">AnyView</span>(<span class="fn">SettingsView</span>().environment(ctx.store))
+        },
+    ]
+)</code></pre>
+    <p>Produces e.g. <code>Settings_de_dark.png</code> and <code>Settings_de_light.png</code>.</p>
+
+    <h3>iPhone only or iPad only</h3>
+    <pre><code><span class="ty">ScreenshotScreenDefinition</span>(
+    id: <span class="str">"Home"</span>,
+    devices: [.iPhone],   <span class="cm">// skips iPad</span>
+    view: { ctx <span class="kw">in</span> <span class="ty">AnyView</span>(<span class="fn">HomeView</span>()) }
+)</code></pre>
+
+    <h3>Fewer device sizes</h3>
+    <pre><code><span class="ty">ScreenshotCatalog</span>(
+    locales: [<span class="str">"de"</span>, <span class="str">"en"</span>],
+    devices: <span class="ty">ScreenshotDeviceSpec</span>.appStoreMinimal,  <span class="cm">// only 6.3" + iPad</span>
+    screens: [ … ],
+    prepare: { … }
+)</code></pre>
+
+    <h3>Custom file names</h3>
+    <pre><code><span class="ty">ScreenshotScreenDefinition</span>(
+    id: <span class="str">"Home"</span>,
+    fileName: { req <span class="kw">in</span>
+        <span class="str">"\(req.screenID)_\(req.locale)\(req.device.nameSuffix).png"</span>
+    },
+    view: { ctx <span class="kw">in</span> <span class="ty">AnyView</span>(<span class="fn">HomeView</span>()) }
+)</code></pre>
+
+    <h3>Programmatic (without RunnerView)</h3>
+    <pre><code><span class="kw">let</span> result = <span class="kw">await</span> <span class="ty">ScreenshotGenerator</span>.<span class="fn">generateAll</span>(
+    catalog: <span class="ty">MyAppScreenshots</span>.catalog,
+    outputDirectory: outputURL,
+    options: .replaceAll
+)
+print(<span class="str">"Generated: \(result.generatedCount), issues: \(result.validationIssues.count)"</span>)</code></pre>
+  </section>
+
+  <!-- TROUBLESHOOTING -->
+  <section id="troubleshooting">
+    <h2>Troubleshooting</h2>
+
+    <table>
+      <thead>
+        <tr><th>Problem</th><th>Cause</th><th>Solution</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ASC upload fails (red !)</td>
+          <td>Wrong pixel size or alpha channel</td>
+          <td><code>verify-store-images.sh</code> and upload the 6.3" folder to the 6.3" slot</td>
+        </tr>
+        <tr>
+          <td>Empty / black screenshots</td>
+          <td>Layout not finished yet</td>
+          <td><code>layoutDelayMilliseconds</code> in the catalog (e.g. 1200)</td>
+        </tr>
+        <tr>
+          <td>ScrollView content cut off</td>
+          <td>LazyVStack not laid out</td>
+          <td>A real UIWindow is used: increase the delay or reduce mock data</td>
+        </tr>
+        <tr>
+          <td>Wrong language in screenshot</td>
+          <td>Locale not set</td>
+          <td>Set the locale in <code>prepare</code> (e.g. <code>LocalizationService.shared.setLocale</code>)</td>
+        </tr>
+        <tr>
+          <td>Placeholders in ASC for a new language</td>
+          <td>Locale missing in ASC/Xcode</td>
+          <td>Add the locale to Xcode <code>knownRegions</code> + create the ASC localization</td>
+        </tr>
+        <tr>
+          <td>No images generated</td>
+          <td>Flag missing or release build</td>
+          <td>Check for a DEBUG build + <code>-GenerateScreenshots</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- API -->
+  <section id="api">
+    <h2>API reference</h2>
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>ScreenshotEnvironment</code></td><td>App hooks: prepare / teardown / globalSetup</td></tr>
+        <tr><td><code>ScreenshotCatalog</code></td><td>Locales, devices, screens, export format</td></tr>
+        <tr><td><code>ScreenshotScreen.locale</code></td><td>Screen factory with locale parameter</td></tr>
+        <tr><td><code>ScreenshotApp.root</code></td><td>App entry with DEBUG launch args</td></tr>
+        <tr><td><code>ScreenshotGenerator</code></td><td>Generation engine</td></tr>
+        <tr><td><code>ScreenshotExportFormat</code></td><td>JPEG (default) or PNG</td></tr>
+        <tr><td><code>ScreenshotDeviceSpec</code></td><td>ASC sizes and folder paths</td></tr>
+        <tr><td><code>ScreenshotValidator</code></td><td>Validation after writing</td></tr>
+        <tr><td><code>appStoreImageData(from:format:)</code></td><td>UIImage → ASC-compliant JPEG/PNG</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <p>ScreenshotGenerator · MIT License · <a href="https://github.com/Eirias/appstore-screenshot-generator" style="color:var(--accent)">GitHub</a></p>
+    <p>Apple Specs: <a href="https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications" style="color:var(--accent)">Screenshot specifications</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
